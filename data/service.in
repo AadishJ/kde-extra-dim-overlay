@@ -1,0 +1,12 @@
+[Unit]
+Description=KDE extra dim overlay
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/kde-extra-dim-overlay
+ExecStopPost=@CMAKE_INSTALL_FULL_BINDIR@/kde-extra-dim-overlay --restore-keys
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

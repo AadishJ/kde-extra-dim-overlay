@@ -1,0 +1,13 @@
+pkgbase = kde-extra-dim-overlay
+	pkgdesc = Dim the screen below minimum brightness on KDE Plasma (Wayland)
+	pkgver = 1.0.0
+	pkgrel = 1
+	arch = x86_64
+	license = custom
+	makedepends = cmake
+	depends = qt6-base
+	depends = kglobalaccel
+	depends = layer-shell-qt
+	depends = powerdevil
+
+pkgname = kde-extra-dim-overlay

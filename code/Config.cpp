@@ -45,7 +45,7 @@ Config Config::load()
     // capped below 255 so the screen can never turn fully black
     c.minAlpha = std::clamp(s.value("Overlay/minimum_alpha", 0).toInt(), 0, 230);
     c.maxAlpha = std::clamp(s.value("Overlay/maximum_alpha", 220).toInt(), c.minAlpha, 230);
-    c.step = std::clamp(s.value("Overlay/step_alpha", 20).toInt(), 1, 255);
+    c.step = std::clamp(s.value("Overlay/step_alpha", 11).toInt(), 1, 255);
     c.preset = std::clamp(s.value("Overlay/dim_alpha", 120).toInt(), c.minAlpha, c.maxAlpha);
     c.toggle = keys(s, "toggle");
     c.increase = keys(s, "increase");

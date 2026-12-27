@@ -116,7 +116,7 @@ auto_enable_at_minimum_brightness=true
 enabled_on_start=false
 minimum_alpha=0
 maximum_alpha=220
-step_alpha=20
+step_alpha=11
 dim_alpha=120
 
 [Shortcuts]

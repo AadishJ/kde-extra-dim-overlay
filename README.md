@@ -1,126 +1,138 @@
-# KDE Screen Dimmer
+<div align="center">
 
-A lightweight screen dimmer for **KDE Plasma (Wayland)** built with **Qt 6** and **LayerShellQt**.
+# 🌙 KDE Extra Dim Overlay
 
-Screen Dimmer creates a fullscreen translucent overlay using the Wayland layer-shell protocol, allowing the display to be dimmed without changing monitor brightness. It runs as a small background daemon and can be toggled instantly with a keyboard shortcut.
+**Go darker than your screen’s minimum brightness.**
 
-## Features
+For KDE Plasma 6 on Wayland
 
-* Fullscreen dimming overlay
-* Adjustable dim level, changeable while the daemon is running
-* Works over fullscreen applications and videos
-* Click-through overlay (mouse and scroll events pass through)
-* Multi-monitor support
-* Keyboard shortcut friendly
-* Background daemon with negligible CPU usage while idle
-
-## Requirements
-
-* KDE Plasma (Wayland)
-* Qt 6
-* LayerShellQt
-* CMake
-* C++20 compatible compiler
-
-## Demo
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Platform: KDE Plasma](https://img.shields.io/badge/platform-KDE%20Plasma%206-1d99f3)
+![Qt 6](https://img.shields.io/badge/Qt-6-41cd52)
 
 ![Demo](screenshots/demo.gif)
 
-### Arch Linux / EndeavourOS
+</div>
+
+Is your screen still too bright at night, even at the lowest setting? Just keep pressing **Brightness Down**. Extra Dim takes over where your backlight stops.
+
+## ✨ Features
+
+- **Uses your brightness keys.** There is nothing new to learn.
+- **Feels native.** Popups are drawn by Plasma and follow your theme.
+- **Stays out of the way.** Clicks and scrolling pass straight through.
+- **Covers every monitor**, including fullscreen apps and videos.
+- **Never fully black.** Dimming is capped so you can still see your screen.
+- **Configurable**, with optional custom shortcuts.
+
+## ⌨️ How it works
+
+| You press | Above minimum brightness | At minimum brightness |
+|---|---|---|
+| **Brightness Down** | Lowers brightness | Adds extra dim |
+| **Brightness Up** | Raises brightness | Removes extra dim first, then raises brightness |
+
+If brightness rises above minimum another way, such as with the slider, extra dim switches off.
+
+## 📦 Installation
+
+### Arch Linux and derivatives
 
 ```bash
-sudo pacman -S qt6-base layer-shell-qt cmake
+git clone https://github.com/AadishJ/kde-extra-dim-overlay.git
+cd kde-extra-dim-overlay
+yay -Bi .          # or: makepkg -si
 ```
 
-## Build
+Then start it, now and at every login:
 
 ```bash
-git clone https://github.com/<your-username>/screen-dimmer.git
-cd screen-dimmer
+systemctl --user daemon-reload
+systemctl --user enable --now kde-extra-dim-overlay
+```
 
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+### Build from source
+
+You need CMake 3.20+, a C++17 compiler, Qt 6, KGlobalAccel, LayerShellQt, PowerDevil and Plasma Workspace, including their development files.
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build build
+sudo cmake --install build
 ```
 
-## Install
+Then run the two `systemctl` commands above.
+
+## ⚙️ Configuration
+
+The config file is created on first run at `~/.config/kde-extra-dim-overlay.conf`. Changes apply when you save it.
+
+```ini
+[Overlay]
+auto_enable_at_minimum_brightness=true
+enabled_on_start=false
+minimum_alpha=0
+maximum_alpha=220
+step_alpha=20
+dim_alpha=120
+
+[Shortcuts]
+toggle=none
+increase=none
+decrease=none
+```
+
+| Setting | Meaning |
+|---|---|
+| `auto_enable_at_minimum_brightness` | Let Brightness Down add extra dim |
+| `enabled_on_start` | Start already dimmed |
+| `minimum_alpha` | Lightest dim level once active (0–230) |
+| `maximum_alpha` | Darkest dim level (up to 230) |
+| `step_alpha` | How much each key press changes |
+| `dim_alpha` | Level used by the toggle shortcut and at startup |
+
+Shortcuts take key names such as `Meta+Shift+D`. Use `none` to leave one unset.
+
+## 🩺 Troubleshooting
+
+**Nothing happens when I press the brightness keys**
 
 ```bash
-install -Dm755 build/screen-dimmer ~/.local/bin/screen-dimmer
+systemctl --user status kde-extra-dim-overlay
+journalctl --user -u kde-extra-dim-overlay -b
 ```
 
-## Running
+**Brightness keys stopped working**
 
-Start the daemon:
+Give them back to KDE:
 
 ```bash
-screen-dimmer &
+kde-extra-dim-overlay --restore-keys
 ```
 
-Toggle the overlay:
+**The popup is hard to read when very dim**
+
+Lower `maximum_alpha`, for example to `180`.
+
+## 🗑️ Uninstall
+
+Stop the service **first**, so KDE gets your brightness keys back:
 
 ```bash
-pkill -USR1 -x screen-dimmer
+systemctl --user disable --now kde-extra-dim-overlay
+sudo pacman -R kde-extra-dim-overlay
 ```
 
-Stop the daemon:
+## 🤝 Contributing
 
-```bash
-pkill -x screen-dimmer
-```
-
-## Adjusting the Dim Level
-
-The dim level (alpha, 0-255) is read from `$XDG_CONFIG_HOME/screen-dimmer/level`
-(defaults to `~/.config/screen-dimmer/level`). The daemon defaults to `150`
-if the file is missing or invalid.
-
-Write a new value and send `SIGUSR2` to reload it without restarting the daemon:
-
-```bash
-echo 100 > ~/.config/screen-dimmer/level
-pkill -USR2 -x screen-dimmer
-```
-
-The change applies immediately, whether the overlay is currently visible or not.
-
-## Keyboard Shortcut
-
-A helper script is provided in `scripts/toggle-dimmer.sh`.
-
-Bind the script to a keyboard shortcut from:
-
-### System Settings → Keyboard → Shortcuts → Custom Shortcuts
-
-## Autostart
-
-Copy `scripts/screen-dimmer.desktop` to:
+Bug reports and pull requests are welcome. When reporting a bug, please include your Plasma version and the log output shown above.
 
 ```text
-~/.config/autostart/
+code/     application source
+data/     default config and systemd service
+PKGBUILD  Arch package
 ```
 
-Update the `Exec=` path if necessary.
+## 📄 License
 
-## Project Structure
-
-```text
-.
-├── CMakeLists.txt
-├── LICENSE
-├── README.md
-├── src/
-│   └── main.cpp
-└── scripts/
-    ├── screen-dimmer.desktop
-    └── toggle-dimmer.sh
-```
-
-## Limitations
-
-* Currently tested only on **KDE Plasma Wayland**.
-* Requires **LayerShellQt**.
-* Other desktop environments and compositors have not been tested.
-
-## License
-
-Released under the MIT License.
+Released under the [MIT License](LICENSE).

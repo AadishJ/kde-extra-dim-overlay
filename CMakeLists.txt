@@ -7,7 +7,7 @@ find_package(KF6GlobalAccel REQUIRED)
 find_package(LayerShellQt REQUIRED)
 
 add_executable(${PROJECT_NAME} code/main.cpp code/Config.cpp code/Overlay.cpp
-    code/LevelIndicator.cpp code/Controller.cpp code/PowerDevil.cpp)
+    code/Osd.cpp code/Controller.cpp code/PowerDevil.cpp)
 target_link_libraries(${PROJECT_NAME} Qt6::Widgets Qt6::DBus KF6::GlobalAccel LayerShellQt::Interface)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     CONFIG_TEMPLATE="${CMAKE_INSTALL_FULL_DATADIR}/${PROJECT_NAME}/default.conf")

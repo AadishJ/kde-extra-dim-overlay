@@ -1,4 +1,5 @@
 #include "Controller.h"
+#include "Osd.h"
 #include <KGlobalAccel>
 #include <QApplication>
 #include <QDBusReply>
@@ -51,26 +52,18 @@ Controller::Controller()
 void Controller::createOverlays()
 {
     m_overlays.clear();
-    m_osd.reset();
     for (QScreen *screen : QGuiApplication::screens())
         m_overlays.push_back(std::make_unique<Overlay>(screen));
-    if (QScreen *primary = QGuiApplication::primaryScreen())
-        m_osd = std::make_unique<LevelIndicator>(primary);
     setLevel(m_level, false);
 }
 
 void Controller::setLevel(int alpha, bool notify)
 {
-    const bool wasOff = m_level == 0;
     m_level = alpha <= 0 ? 0 : std::clamp(alpha, m_config.minAlpha, m_config.maxAlpha);
-    // remap the OSD so it stays above a newly shown overlay
-    if (wasOff && m_level && m_osd)
-        m_osd->hide();
     for (auto &overlay : m_overlays)
         overlay->setAlpha(m_level);
-    if (notify && m_osd)
-        m_osd->showLevel(LevelIndicator::ExtraDim,
-                         m_level * 100 / std::max(1, m_config.maxAlpha));
+    if (notify)
+        Osd::extraDim(m_level * 100 / std::max(1, m_config.maxAlpha));
 }
 
 int Controller::read(const char *method, int fallback)
@@ -101,8 +94,7 @@ void Controller::brightnessKey(int direction)
     const int step = std::max(1, (max - min) / steps);
     const int next = std::clamp(current + direction * step, min, max);
     m_brightness.call("setBrightness", next);
-    if (m_osd)
-        m_osd->showLevel(LevelIndicator::Brightness, (next - min) * 100 / (max - min));
+    Osd::brightness((next - min) * 100 / (max - min));
 }
 
 // Clears the dim if brightness is raised some other way (slider, AC plugged in)

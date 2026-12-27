@@ -1,10 +1,10 @@
 #pragma once
 #include "Config.h"
-#include "LevelIndicator.h"
 #include "Overlay.h"
 #include <QAction>
 #include <QDBusInterface>
 #include <QFileSystemWatcher>
+#include <QTimer>
 #include <memory>
 #include <vector>
 
@@ -23,7 +23,6 @@ private:
     int m_level = 0;
     bool m_wasAtMinimum = false;
     std::vector<std::unique_ptr<Overlay>> m_overlays;
-    std::unique_ptr<LevelIndicator> m_osd;
     QDBusInterface m_brightness;
     QAction m_toggle, m_increase, m_decrease, m_down, m_up;
     QFileSystemWatcher m_watcher;

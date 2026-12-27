@@ -1,6 +1,6 @@
 pkgname=kde-extra-dim-overlay
 pkgver=1.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Dim the screen below minimum brightness on KDE Plasma (Wayland)"
 arch=('x86_64')
 license=('MIT')

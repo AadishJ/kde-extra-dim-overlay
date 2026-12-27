@@ -3,3 +3,5 @@
 /pkg/
 *.pkg.tar.*
 .SRCINFO
+aadish.db*
+aadish.files*

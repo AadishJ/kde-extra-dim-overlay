@@ -27,38 +27,16 @@ Is your screen still too bright at night, even at the lowest setting? Just keep 
 
 ## ⌨️ How it works
 
-| You press           | Above minimum brightness | At minimum brightness                           |
-| ------------------- | ------------------------ | ----------------------------------------------- |
-| **Brightness Down** | Lowers brightness        | Adds extra dim                                  |
-| **Brightness Up**   | Raises brightness        | Removes extra dim first, then raises brightness |
+| You press | Above minimum brightness | At minimum brightness |
+|---|---|---|
+| **Brightness Down** | Lowers brightness | Adds extra dim |
+| **Brightness Up** | Raises brightness | Removes extra dim first, then raises brightness |
 
 If brightness rises above minimum another way, such as with the slider, extra dim switches off.
 
 ## 📦 Installation
 
-### Recommended: pacman repository
-
-Add this to the end of `/etc/pacman.conf`:
-
-```ini
-[aadish]
-SigLevel = Optional TrustAll
-Server = https://github.com/AadishJ/kde-extra-dim-overlay/releases/download/repo
-```
-
-Then install:
-
-```bash
-sudo pacman -Syu kde-extra-dim-overlay
-systemctl --user daemon-reload
-systemctl --user enable --now kde-extra-dim-overlay
-```
-
-Updates arrive with your normal system upgrades.
-
-> **Note:** these packages are not signed. `TrustAll` means you are trusting this GitHub repository. If you prefer not to, build it yourself below.
-
-### Build the Arch package yourself
+### Arch Linux and derivatives
 
 ```bash
 git clone https://github.com/AadishJ/kde-extra-dim-overlay.git
@@ -71,6 +49,15 @@ Then start it, now and at every login:
 ```bash
 systemctl --user daemon-reload
 systemctl --user enable --now kde-extra-dim-overlay
+```
+
+To update later, run this inside the same folder:
+
+```bash
+git pull
+yay -Bi .
+systemctl --user daemon-reload
+systemctl --user restart kde-extra-dim-overlay
 ```
 
 ### Build from source
@@ -104,14 +91,14 @@ increase=none
 decrease=none
 ```
 
-| Setting                             | Meaning                                          |
-| ----------------------------------- | ------------------------------------------------ |
-| `auto_enable_at_minimum_brightness` | Let Brightness Down add extra dim                |
-| `enabled_on_start`                  | Start already dimmed                             |
-| `minimum_alpha`                     | Lightest dim level once active (0–230)           |
-| `maximum_alpha`                     | Darkest dim level (up to 230)                    |
-| `step_alpha`                        | How much each key press changes                  |
-| `dim_alpha`                         | Level used by the toggle shortcut and at startup |
+| Setting | Meaning |
+|---|---|
+| `auto_enable_at_minimum_brightness` | Let Brightness Down add extra dim |
+| `enabled_on_start` | Start already dimmed |
+| `minimum_alpha` | Lightest dim level once active (0–230) |
+| `maximum_alpha` | Darkest dim level (up to 230) |
+| `step_alpha` | How much each key press changes |
+| `dim_alpha` | Level used by the toggle shortcut and at startup |
 
 Shortcuts take key names such as `Meta+Shift+D`. Use `none` to leave one unset.
 
@@ -144,8 +131,6 @@ Stop the service **first**, so KDE gets your brightness keys back:
 systemctl --user disable --now kde-extra-dim-overlay
 sudo pacman -R kde-extra-dim-overlay
 ```
-
-If you added the `[aadish]` repository, remove those lines from `/etc/pacman.conf`.
 
 ## 🤝 Contributing
 
